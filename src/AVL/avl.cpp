@@ -2,6 +2,7 @@
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <chrono>
 
 using namespace std;
 
@@ -223,7 +224,13 @@ int main()
 {
     Node* root = NULL;
 
-    int count = loadDataset(root);
+    auto start = chrono::steady_clock::now();
+
+int count = loadDataset(root);
+
+auto end = chrono::steady_clock::now();
+
+chrono::duration<double, milli> duration = end - start;
 
     if (count == -1)
     {
@@ -231,6 +238,9 @@ int main()
     }
 
     cout << "Total records processed: " << count << endl;
+    cout << "Loading Time: "
+         << duration.count() 
+         << "milliseconds" << endl;
 
     Node* result = search(root, 103);
 
