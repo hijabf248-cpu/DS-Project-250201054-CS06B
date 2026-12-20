@@ -66,4 +66,3 @@ vcpkg_installed/
 # test output & cache
 Testing/
 .cache/
-water_quality_data.csv
