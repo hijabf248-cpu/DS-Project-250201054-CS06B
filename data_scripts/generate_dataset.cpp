@@ -3,6 +3,8 @@
 #include <cstdlib>
 #include <ctime>
 #include <iomanip>
+#include <algorithm>
+#include <random>
 
 using namespace std;
 
@@ -20,8 +22,16 @@ int main()
 
     file << "SensorID,pH,Turbidity,Temperature,Status\n";
     file << fixed << setprecision(2);
+    
+    int ids[100000];
+    for(int i = 0; i<100000; i++)
+    {
+        ids[i] = i + 1;
+    }
+    mt19937 rng(42);
+    shuffle(ids, ids+100000, rng);
 
-    for (int i = 1; i <= 100000; i++)
+    for (int i = 0; i < 100000; i++)
     {
         double ph = 5.0 + (rand() % 401) / 100.0;
         double turbidity = (rand() % 2001) / 100.0;
@@ -34,7 +44,7 @@ int main()
             status = "Alert";
         }
 
-        file << i << ","
+        file << ids[i] << ","
              << ph << ","
              << turbidity << ","
              << temperature << ","

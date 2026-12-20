@@ -1,4 +1,8 @@
 #include <iostream>
+#include <fstream>
+#include <sstream>
+#include <string>
+
 using namespace std;
 
 // Node structure
@@ -89,19 +93,56 @@ void clearTree(Node* root)
     delete root;
 }
 
+int loadDataset(Node*& root)
+{
+    ifstream file("water_quality_data.csv");
+
+    if (!file.is_open())
+    {
+        cout << "Error opening dataset!" << endl;
+        return -1;
+    }
+
+    string line;
+    int count = 0;
+
+    // Skip header
+    getline(file, line);
+
+    while (getline(file, line))
+    {
+        stringstream ss(line);
+
+        string id, ph, turbidity, temp, status;
+
+        getline(ss, id, ',');
+        getline(ss, ph, ',');
+        getline(ss, turbidity, ',');
+        getline(ss, temp, ',');
+        getline(ss, status, ',');
+
+        root = insert(root, stoi(id), stof(ph), stof(temp));
+
+        count++;
+    }
+
+    file.close();
+
+    return count;
+}
 // Testing BST
 int main()
 {
     Node* root = NULL;
 
-    root = insert(root, 103, 8.9, 26.5);
-    root = insert(root, 101, 7.2, 25.5);
-    root = insert(root, 105, 6.8, 27.0);
-    root = insert(root, 102, 5.8, 28.0);
-    root = insert(root, 104, 7.5, 24.0);
+    int count = loadDataset(root);
 
-    cout << "\n--- BST Sensor Data ---\n";
-    inorder(root);
+    if (count == -1)
+    {
+        return 1;
+    }
+
+    cout << "Total records processed: " << count << endl;
 
     Node* result = search(root, 103);
 
