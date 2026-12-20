@@ -2,6 +2,7 @@
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <chrono>
 
 using namespace std;
 
@@ -144,13 +145,25 @@ int loadDataset()
 // Testing Linked List
 int main()
 {
+    auto start = chrono::high_resolution_clock::now();
+
     int count = loadDataset();
+
+    auto end = chrono::high_resolution_clock::now();
+
     if (count == -1)
     {
         return 1;
     }
-    cout<<"Total records loaded: " << count << endl;
-    
+
+    chrono::duration<double, milli> duration = end - start;
+
+    cout << "Total records loaded: " << count << endl;
+
+    cout << "Loading Time: "
+         << duration.count()
+         << " milliseconds" << endl;
+
     searchReading(103);
 
     clearList();
