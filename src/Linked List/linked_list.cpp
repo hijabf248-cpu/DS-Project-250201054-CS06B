@@ -1,4 +1,8 @@
 #include <iostream>
+#include <fstream>
+#include <sstream>
+#include <string>
+
 using namespace std;
 
 // Node structure
@@ -11,7 +15,7 @@ struct Node
 };
 
 Node* head = NULL;
-
+Node* tail = NULL;
 // Insert sensor reading
 void insertReading(int id, float ph, float temp)
 {
@@ -25,17 +29,12 @@ void insertReading(int id, float ph, float temp)
     if (head == NULL)
     {
         head = newNode;
+        tail = newNode;
     }
     else
     {
-        Node* tempNode = head;
-
-        while (tempNode->next != NULL)
-        {
-            tempNode = tempNode->next;
-        }
-
-        tempNode->next = newNode;
+        tail->next = newNode;
+        tail = newNode;
     }
 }
 
@@ -100,19 +99,58 @@ void clearList()
         head = head->next;
         delete temp;
     }
+    tail = NULL;
+}
+
+int loadDataset()
+{
+    ifstream file("water_quality_data.csv");
+
+    if (!file.is_open())
+    {
+        cout << "Error opening dataset!" << endl;
+        return -1;
+    }
+
+    string line;
+    getline(file, line); // Skip header
+
+    int count = 0;
+
+    while (getline(file, line))
+    {
+        stringstream ss(line);
+        string value;
+
+        getline(ss, value, ',');
+        int id = stoi(value);
+
+        getline(ss, value, ',');
+        float ph = stof(value);
+
+        getline(ss, value, ','); // Skip turbidity
+
+        getline(ss, value, ',');
+        float temp = stof(value);
+
+        insertReading(id, ph, temp);
+        count++;
+    }
+
+    file.close();
+    return count;
 }
 
 // Testing Linked List
 int main()
 {
-    insertReading(101, 7.2, 25.5);
-    insertReading(102, 5.8, 28.0);
-    insertReading(103, 8.9, 26.5);
-    insertReading(104, 7.5, 24.0);
-    insertReading(105, 6.8, 27.0);
-
-    displayReadings();
-
+    int count = loadDataset();
+    if (count == -1)
+    {
+        return 1;
+    }
+    cout<<"Total records loaded: " << count << endl;
+    
     searchReading(103);
 
     clearList();
