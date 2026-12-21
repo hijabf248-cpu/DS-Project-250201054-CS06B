@@ -182,7 +182,7 @@ void clearTree(Node* root)
     delete root;
 }
 
-int loadDataset(Node*& root)
+int loadDataset(Node*& root, int limit, int &lastID)
 {
     ifstream file("water_quality_data.csv");
 
@@ -193,12 +193,11 @@ int loadDataset(Node*& root)
     }
 
     string line;
-    int count = 0;
-
-    // Skip CSV header
     getline(file, line);
 
-    while (getline(file, line))
+    int count = 0;
+
+    while (count < limit && getline(file, line))
     {
         stringstream ss(line);
 
@@ -212,74 +211,70 @@ int loadDataset(Node*& root)
 
         root = insert(root, stoi(id), stof(ph), stof(temp));
 
+        lastID = stoi(id);
         count++;
     }
 
     file.close();
-
     return count;
 }
 
 int main()
 {
-    Node* root = NULL;
+    int sizes[4] = {10000, 25000, 50000, 100000};
 
-    auto start = chrono::steady_clock::now();
-
-    int count = loadDataset(root);
-
-    auto end = chrono::steady_clock::now();
-
-    chrono::duration<double, milli> duration = end - start;
-
-    if (count == -1)
+    for (int j = 0; j < 4; j++)
     {
-        return 1;
+        Node* root = NULL;
+        int lastID = 0;
+
+        auto start = chrono::steady_clock::now();
+
+        int count = loadDataset(root, sizes[j], lastID);
+
+        auto end = chrono::steady_clock::now();
+
+        if (count == -1)
+        {
+            clearTree(root);
+            return 1;
+        }
+
+        chrono::duration<double, milli> duration = end - start;
+
+        cout << "\n-------------------------\n";
+        cout << "Total records loaded: " << count << endl;
+
+        cout << "Loading Time: "
+             << duration.count() << " ms" << endl;
+
+        int repeat = 1000;
+        Node* volatile result = NULL;
+
+        auto searchStart = chrono::steady_clock::now();
+
+        for (int i = 0; i < repeat; i++)
+        {
+            result = search(root, lastID);
+        }
+
+        auto searchEnd = chrono::steady_clock::now();
+
+        chrono::duration<double, milli> searchTime =
+            searchEnd - searchStart;
+
+        cout << "Total Searches: " << repeat << endl;
+
+        cout << "Total Search Time: "
+             << searchTime.count() << " ms" << endl;
+
+        cout << "Average Search Time: "
+             << searchTime.count() / repeat << " ms" << endl;
+
+        cout << "Tree Height: " << getHeight(root) << endl;
+
+        clearTree(root);
     }
-
-    cout << "Total records processed: " << count << endl;
-
-    cout << "Loading Time: "
-         << duration.count() << " milliseconds" << endl;
-
-    // Search time calculation
-    int repeat = 1000;
-    Node* result = NULL;
-
-    auto searchStart = chrono::steady_clock::now();
-
-    for (int i = 0; i < repeat; i++)
-    {
-        result = search(root, 103);
-    }
-
-    auto searchEnd = chrono::steady_clock::now();
-
-    chrono::duration<double, milli> searchTime =
-        searchEnd - searchStart;
-
-    cout << "Total Searches: " << repeat << endl;
-
-    cout << "Total Search Time: "
-         << searchTime.count() << " milliseconds" << endl;
-
-    cout << "Average Search Time: "
-         << searchTime.count() / repeat
-         << " milliseconds" << endl;
-
-    if (result != NULL)
-    {
-        cout << "\nSensor Found!\n";
-        displayNode(result);
-    }
-    else
-    {
-        cout << "\nSensor Not Found!\n";
-    }
-
-    cout << "Tree Height: " << getHeight(root) << endl;
-
-    clearTree(root);
 
     return 0;
 }
