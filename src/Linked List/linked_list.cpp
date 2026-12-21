@@ -121,7 +121,7 @@ void clearList()
     tail = NULL;
 }
 
-int loadDataset()
+int loadDataset(int limit, int &lastID)
 {
     ifstream file("water_quality_data.csv");
 
@@ -132,11 +132,11 @@ int loadDataset()
     }
 
     string line;
-    getline(file, line); // Skip header
+    getline(file, line);
 
     int count = 0;
 
-    while (getline(file, line))
+    while (count < limit && getline(file, line))
     {
         stringstream ss(line);
         string value;
@@ -147,12 +147,14 @@ int loadDataset()
         getline(ss, value, ',');
         float ph = stof(value);
 
-        getline(ss, value, ','); // Skip turbidity
+        getline(ss, value, ',');
 
         getline(ss, value, ',');
         float temp = stof(value);
 
         insertReading(id, ph, temp);
+
+        lastID = id;
         count++;
     }
 
@@ -163,54 +165,56 @@ int loadDataset()
 // Testing Linked List
 int main()
 {
-    auto start = chrono::high_resolution_clock::now();
+    int sizes[4] = {10000, 25000, 50000, 100000};
 
-    int count = loadDataset();
-
-    auto end = chrono::high_resolution_clock::now();
-
-    if (count == -1)
+    for (int j = 0; j < 4; j++)
     {
-        return 1;
+        int lastID = 0;
+
+        auto start = chrono::high_resolution_clock::now();
+
+        int count = loadDataset(sizes[j], lastID);
+
+        auto end = chrono::high_resolution_clock::now();
+
+        if (count == -1)
+        {
+            return 1;
+        }
+
+        chrono::duration<double, milli> duration = end - start;
+
+        cout << "\n-------------------------\n";
+        cout << "Total records loaded: " << count << endl;
+
+        cout << "Loading Time: "
+             << duration.count() << " ms" << endl;
+
+        int repeat = 1000;
+        Node* volatile result = NULL;
+
+        auto searchStart = chrono::high_resolution_clock::now();
+
+        for (int i = 0; i < repeat; i++)
+        {
+            result = findSensor(lastID);
+        }
+
+        auto searchEnd = chrono::high_resolution_clock::now();
+
+        chrono::duration<double, milli> searchTime =
+            searchEnd - searchStart;
+
+        cout << "Total Searches: " << repeat << endl;
+
+        cout << "Total Search Time: "
+             << searchTime.count() << " ms" << endl;
+
+        cout << "Average Search Time: "
+             << searchTime.count() / repeat << " ms" << endl;
+
+        clearList();
     }
-
-    chrono::duration<double, milli> duration = end - start;
-
-    cout << "Total records loaded: " << count << endl;
-
-    cout << "Loading Time: "
-         << duration.count()
-         << " milliseconds" << endl;
-
-    // Search time calculation
-    int repeat = 1000;
-    Node* result = NULL;
-
-    auto searchStart = chrono::high_resolution_clock::now();
-
-    for (int i = 0; i < repeat; i++)
-    {
-        result = findSensor(103);
-    }
-
-    auto searchEnd = chrono::high_resolution_clock::now();
-
-    chrono::duration<double, milli> searchTime =
-        searchEnd - searchStart;
-
-    cout << "Total Searches: " << repeat << endl;
-
-    cout << "Total Search Time: "
-         << searchTime.count()
-         << " milliseconds" << endl;
-
-    cout << "Average Search Time: "
-         << searchTime.count() / repeat
-         << " milliseconds" << endl;
-
-    searchReading(103);
-
-    clearList();
 
     return 0;
 }
