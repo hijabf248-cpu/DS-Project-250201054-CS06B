@@ -89,6 +89,24 @@ void searchReading(int id)
     cout << "\nSensor Not Found!\n";
 }
 
+// Find sensor for benchmarking
+Node* findSensor(int id)
+{
+    Node* temp = head;
+
+    while (temp != NULL)
+    {
+        if (temp->sensorID == id)
+        {
+            return temp;
+        }
+
+        temp = temp->next;
+    }
+
+    return NULL;
+}
+
 // Release memory
 void clearList()
 {
@@ -162,6 +180,32 @@ int main()
 
     cout << "Loading Time: "
          << duration.count()
+         << " milliseconds" << endl;
+
+    // Search time calculation
+    int repeat = 1000;
+    Node* result = NULL;
+
+    auto searchStart = chrono::high_resolution_clock::now();
+
+    for (int i = 0; i < repeat; i++)
+    {
+        result = findSensor(103);
+    }
+
+    auto searchEnd = chrono::high_resolution_clock::now();
+
+    chrono::duration<double, milli> searchTime =
+        searchEnd - searchStart;
+
+    cout << "Total Searches: " << repeat << endl;
+
+    cout << "Total Search Time: "
+         << searchTime.count()
+         << " milliseconds" << endl;
+
+    cout << "Average Search Time: "
+         << searchTime.count() / repeat
          << " milliseconds" << endl;
 
     searchReading(103);

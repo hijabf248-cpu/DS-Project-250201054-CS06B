@@ -226,11 +226,11 @@ int main()
 
     auto start = chrono::steady_clock::now();
 
-int count = loadDataset(root);
+    int count = loadDataset(root);
 
-auto end = chrono::steady_clock::now();
+    auto end = chrono::steady_clock::now();
 
-chrono::duration<double, milli> duration = end - start;
+    chrono::duration<double, milli> duration = end - start;
 
     if (count == -1)
     {
@@ -238,11 +238,34 @@ chrono::duration<double, milli> duration = end - start;
     }
 
     cout << "Total records processed: " << count << endl;
-    cout << "Loading Time: "
-         << duration.count() 
-         << "milliseconds" << endl;
 
-    Node* result = search(root, 103);
+    cout << "Loading Time: "
+         << duration.count() << " milliseconds" << endl;
+
+    // Search time calculation
+    int repeat = 1000;
+    Node* result = NULL;
+
+    auto searchStart = chrono::steady_clock::now();
+
+    for (int i = 0; i < repeat; i++)
+    {
+        result = search(root, 103);
+    }
+
+    auto searchEnd = chrono::steady_clock::now();
+
+    chrono::duration<double, milli> searchTime =
+        searchEnd - searchStart;
+
+    cout << "Total Searches: " << repeat << endl;
+
+    cout << "Total Search Time: "
+         << searchTime.count() << " milliseconds" << endl;
+
+    cout << "Average Search Time: "
+         << searchTime.count() / repeat
+         << " milliseconds" << endl;
 
     if (result != NULL)
     {
