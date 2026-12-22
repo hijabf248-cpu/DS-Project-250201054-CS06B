@@ -3,8 +3,23 @@
 #include <sstream>
 #include <string>
 #include <chrono>
+#include <windows.h>
+#include <psapi.h>
 
 using namespace std;
+
+double getPeakRAM()
+{
+    PROCESS_MEMORY_COUNTERS pmc;
+
+    if (GetProcessMemoryInfo(GetCurrentProcess(),
+                             &pmc, sizeof(pmc)))
+    {
+        return pmc.PeakWorkingSetSize / (1024.0 * 1024.0);
+    }
+
+    return 0;
+}
 
 // Node structure
 struct Node
@@ -274,6 +289,7 @@ int main()
              << searchTime.count() / repeat << " ms" << endl;
 
         mixedBenchmark();
+        cout<<"Peak RAM usage: " << getPeakRAM() << "MB" << endl;
         clearList();
     }
 
