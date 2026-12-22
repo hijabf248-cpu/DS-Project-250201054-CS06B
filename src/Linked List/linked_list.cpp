@@ -162,6 +162,66 @@ int loadDataset(int limit, int &lastID)
     return count;
 }
 
+// Delete sensor by ID
+void deleteReading(int id)
+{
+    Node* temp = head;
+    Node* prev = NULL;
+
+    while (temp != NULL)
+    {
+        if (temp->sensorID == id)
+        {
+            if (prev == NULL)
+                head = temp->next;
+            else
+                prev->next = temp->next;
+
+            if (temp == tail)
+                tail = prev;
+
+            delete temp;
+            return;
+        }
+
+        prev = temp;
+        temp = temp->next;
+    }
+}
+
+// Mixed operations benchmark
+void mixedBenchmark()
+{
+    int cycles = 3334;
+    int found = 0;
+
+    auto start = chrono::steady_clock::now();
+
+    for (int i = 0; i < cycles; i++)
+    {
+        int id = 100001 + i;
+
+        insertReading(id, 7.0, 25.0);
+
+        if (findSensor(id) != NULL)
+            found++;
+
+        deleteReading(id);
+    }
+
+    auto end = chrono::steady_clock::now();
+
+    chrono::duration<double, milli> duration = end - start;
+
+    cout << "Total Mixed Operations: "
+         << cycles * 3 << endl;
+
+    cout << "Successful Searches: " << found << endl;
+
+    cout << "Mixed Operations Time: "
+         << duration.count() << " ms" << endl;
+}
+
 // Testing Linked List
 int main()
 {
@@ -213,6 +273,7 @@ int main()
         cout << "Average Search Time: "
              << searchTime.count() / repeat << " ms" << endl;
 
+        mixedBenchmark();
         clearList();
     }
 
