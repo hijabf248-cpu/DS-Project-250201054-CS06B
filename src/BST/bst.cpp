@@ -131,6 +131,82 @@ int loadDataset(Node*& root, int limit, int &lastID)
     return count;
 }
 
+// Delete sensor by ID
+Node* deleteReading(Node* root, int id)
+{
+    if (root == NULL)
+        return root;
+
+    if (id < root->sensorID)
+        root->left = deleteReading(root->left, id);
+
+    else if (id > root->sensorID)
+        root->right = deleteReading(root->right, id);
+
+    else
+    {
+        if (root->left == NULL)
+        {
+            Node* temp = root->right;
+            delete root;
+            return temp;
+        }
+
+        else if (root->right == NULL)
+        {
+            Node* temp = root->left;
+            delete root;
+            return temp;
+        }
+
+        Node* temp = root->right;
+
+        while (temp->left != NULL)
+            temp = temp->left;
+
+        root->sensorID = temp->sensorID;
+        root->pH = temp->pH;
+        root->temperature = temp->temperature;
+
+        root->right = deleteReading(root->right, temp->sensorID);
+    }
+
+    return root;
+}
+
+// Mixed operations benchmark
+void mixedBenchmark(Node*& root)
+{
+    int cycles = 3334;
+    int found = 0;
+
+    auto start = chrono::steady_clock::now();
+
+    for (int i = 0; i < cycles; i++)
+    {
+        int id = 100001 + i;
+
+        root = insert(root, id, 7.0, 25.0);
+
+        if (search(root, id) != NULL)
+            found++;
+
+        root = deleteReading(root, id);
+    }
+
+    auto end = chrono::steady_clock::now();
+
+    chrono::duration<double, milli> duration = end - start;
+
+    cout << "Total Mixed Operations: "
+         << cycles * 3 << endl;
+
+    cout << "Successful Searches: " << found << endl;
+
+    cout << "Mixed Operations Time: "
+         << duration.count() << " ms" << endl;
+}
+
 // Testing BST
 int main()
 {
@@ -183,6 +259,7 @@ int main()
         cout << "Average Search Time: "
              << searchTime.count() / repeat << " ms" << endl;
 
+        mixedBenchmark(root);
         clearTree(root);
     }
 
