@@ -191,7 +191,7 @@ Node* deleteReading(Node* root, int id)
 }
 
 // Mixed operations benchmark
-void mixedBenchmark(Node*& root)
+double mixedBenchmark(Node*& root)
 {
     int cycles = 3334;
     int found = 0;
@@ -221,12 +221,16 @@ void mixedBenchmark(Node*& root)
 
     cout << "Mixed Operations Time: "
          << duration.count() << " ms" << endl;
+    return duration.count();
 }
 
 // Testing BST
 int main()
 {
     int sizes[4] = {10000, 25000, 50000, 100000};
+
+    ofstream file("benchmark/bst_results.csv");
+    file << "Records,LoadingTime,AvgSearchTime,MixedTime,PeakRAM\n";
 
     for (int j = 0; j < 4; j++)
     {
@@ -275,10 +279,18 @@ int main()
         cout << "Average Search Time: "
              << searchTime.count() / repeat << " ms" << endl;
 
-        mixedBenchmark(root);
-        cout<<"Peak RAM usage: " << getPeakRAM() << "MB" << endl;
-        clearTree(root);
-    }
+        double mixedTime = mixedBenchmark(root);
 
+    double peakRAM = getPeakRAM();
+
+    cout << "Peak RAM usage: " << peakRAM << "MB" << endl;
+
+    file << count << "," << duration.count() << "," << searchTime.count() / repeat << ","
+     << mixedTime << "," << peakRAM << "\n";
+
+    clearTree(root);
+    }
+    
+    file.close();
     return 0;
 }
