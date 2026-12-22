@@ -3,8 +3,24 @@
 #include <sstream>
 #include <string>
 #include <chrono>
+#include <windows.h>
+#include <psapi.h>
 
 using namespace std;
+
+// Calculate peak RAM usage
+double getPeakRAM()
+{
+    PROCESS_MEMORY_COUNTERS pmc;
+
+    if (GetProcessMemoryInfo(GetCurrentProcess(),
+        &pmc, sizeof(pmc)))
+    {
+        return pmc.PeakWorkingSetSize / (1024.0 * 1024.0);
+    }
+
+    return 0;
+}
 
 struct Node
 {
@@ -370,6 +386,7 @@ int main()
         cout << "Tree Height: " << getHeight(root) << endl;
 
         mixedBenchmark(root);
+        cout<<"Peak RAM usage: " << getPeakRAM() << "MB" << endl;
         clearTree(root);
     }
 
