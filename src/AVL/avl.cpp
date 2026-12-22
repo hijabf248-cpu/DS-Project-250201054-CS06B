@@ -298,7 +298,7 @@ Node* deleteReading(Node* root, int id)
     return root;
 }
 
-void mixedBenchmark(Node*& root)
+double mixedBenchmark(Node*& root)
 {
     int cycles = 3334;
     int found = 0;
@@ -329,11 +329,15 @@ void mixedBenchmark(Node*& root)
 
     cout << "Mixed Operations Time: "
          << duration.count() << " ms" << endl;
+    return duration.count();
 }
 
 int main()
 {
     int sizes[4] = {10000, 25000, 50000, 100000};
+
+    ofstream file("benchmark/avl_results.csv");
+    file << "Records,LoadingTime,AvgSearchTime,MixedTime,PeakRAM,TreeHeight\n";
 
     for (int j = 0; j < 4; j++)
     {
@@ -385,10 +389,18 @@ int main()
 
         cout << "Tree Height: " << getHeight(root) << endl;
 
-        mixedBenchmark(root);
-        cout<<"Peak RAM usage: " << getPeakRAM() << "MB" << endl;
-        clearTree(root);
+        double mixedTime = mixedBenchmark(root);
+
+double peakRAM = getPeakRAM();
+
+cout << "Peak RAM usage: " << peakRAM << "MB" << endl;
+
+file << count << "," << duration.count() << "," << searchTime.count() / repeat << ","
+     << mixedTime << "," << peakRAM << "," << getHeight(root) << "\n";
+
+clearTree(root);
     }
 
+    file.close();
     return 0;
 }
